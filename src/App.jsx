@@ -1299,28 +1299,30 @@ export default function App() {
           ${isMatch ? 'ring-2 ring-yellow-400 font-bold' : ''}
         `}
       >
-        <div className="flex justify-between items-center mb-0.5 gap-1">
-          <div className="flex items-center gap-1 min-w-0">
-            <span className="opacity-70 text-[9px] font-mono truncate">{tech.id}</span>
+        <div className="flex justify-between items-center mb-1 gap-1">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="opacity-85 text-[10.5px] font-mono font-semibold truncate">
+              {tech.id}
+            </span>
             <a
               href={getD3fendUrl(tech.name)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               title={`Open ${tech.name} on d3fend.mitre.org`}
-              className="opacity-40 hover:opacity-100 transition-opacity shrink-0"
+              className="opacity-65 hover:opacity-100 hover:bg-black/20 p-0.5 rounded transition-all shrink-0"
             >
-              <ExternalLink size={9} />
+              <ExternalLink size={12} />
             </a>
           </div>
           {state?.score !== undefined && state?.score !== "" && (
-            <span className="font-mono font-bold bg-black/30 px-1 rounded text-[9px] shrink-0">
+            <span className="font-mono font-bold bg-black/30 px-1.5 py-0.5 rounded text-[10px] shrink-0">
               {state.score}
             </span>
           )}
         </div>
 
-        <div className="font-medium text-left break-words pr-1">{tech.name}</div>
+        <div className="text-[11px] font-medium text-left break-words pr-1">{tech.name}</div>
 
         {/* INLINE CELL COMMENTS */}
         {showCellComments && state?.comment && (
