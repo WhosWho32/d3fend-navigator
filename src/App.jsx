@@ -2,7 +2,8 @@ import React, { useState, useRef, useMemo } from 'react';
 import { 
   Download, Upload, Search, X, Plus, Palette, 
   HelpCircle, Image as ImageIcon, FileText,
-  ChevronDown, ChevronRight, CheckSquare
+  ChevronDown, ChevronRight, CheckSquare,
+  ExternalLink, Layers, ArrowLeftRight
 } from 'lucide-react';
 import { toSvg, toPng } from 'html-to-image';
 
@@ -33,6 +34,50 @@ const interpolateColor = (score, min, max, lowHex, highHex) => {
   const [r1, g1, b1] = hexToRgb(lowHex);
   const [r2, g2, b2] = hexToRgb(highHex);
   return rgbToHex(r1 + t * (r2 - r1), g1 + t * (g2 - g1), b1 + t * (b2 - b1));
+};
+
+// --- D3FEND ONTOLOGY HELPERS ---
+const toD3fendClass = (techName) =>
+  `d3f:${techName.replace(/-([a-zA-Z])/g, (_, c) => c.toUpperCase()).replace(/\s+/g, '')}`;
+const getD3fendUrl = (techName) => `https://d3fend.mitre.org/technique/${toD3fendClass(techName)}`;
+
+// --- DIGITAL ARTIFACT -> D3FEND TECHNIQUE MAPPINGS ---
+const ARTIFACT_MAPPINGS = {
+  "File": ["D3-DA", "D3-EFA", "D3-FCOA", "D3-FCR", "D3-FH", "D3-FHRA", "D3-FIM", "D3-SFA", "D3-FAPA", "D3-FCA", "D3-LFP", "D3-LFAM", "D3-RFAM", "D3-FE", "D3-CQ", "D3-CV", "D3-DF", "D3-FEV", "D3-RF"],
+  "Process": ["D3-PSA", "D3-PLA", "D3-SCA", "D3-PSMD", "D3-PCSV", "D3-ABPI", "D3-HBPI", "D3-KBPI", "D3-SCF", "D3-PSEP", "D3-PT", "D3-PS"],
+  "Executable Binary": ["D3-EAL", "D3-EDL", "D3-SBV", "D3-FH", "D3-FHRA", "D3-DA", "D3-SWI", "D3-SU", "D3-RS"],
+  "Script": ["D3-SEA", "D3-PSA", "D3-ACH", "D3-EAL", "D3-FCR", "D3-CQ"],
+  "Network Traffic": ["D3-PMAD", "D3-PHDURA", "D3-NTSA", "D3-NTCD", "D3-CAA", "D3-ISVA", "D3-NTF", "D3-ITF", "D3-OTF", "D3-BDI", "D3-ET", "D3-NAM", "D3-LLM", "D3-NTPM"],
+  "DNS Traffic": ["D3-DNSTA", "D3-DNRA", "D3-DNSAL", "D3-DNSDL", "D3-FRDDL", "D3-DNSCE"],
+  "User Account": ["D3-MFA", "D3-UAP", "D3-UGPH", "D3-DAM", "D3-LAM", "D3-ANET", "D3-AZET", "D3-JFAPA", "D3-RAPA", "D3-UGLPA", "D3-AL", "D3-RUAA", "D3-ULA", "D3-AM"],
+  "Credential": ["D3-SPP", "D3-CRO", "D3-PR", "D3-OTP", "D3-CDP", "D3-CS", "D3-CTS", "D3-CCSA", "D3-DUC", "D3-CR", "D3-RIC"],
+  "Authentication Cache / Session": ["D3-TBA", "D3-TB", "D3-SDA", "D3-WSAA", "D3-WSAM", "D3-DST", "D3-ANCI", "D3-ST"],
+  "Email / Message": ["D3-MAN", "D3-MENCR", "D3-SMRA", "D3-SRA", "D3-EF", "D3-ER", "D3-RE"],
+  "URL / Domain": ["D3-UA", "D3-URA", "D3-HD", "D3-DNRA", "D3-HDL", "D3-DRT"],
+  "Certificate": ["D3-CBAN", "D3-CP", "D3-CERO", "D3-CA", "D3-ACA", "D3-PCA"],
+  "Database": ["D3-DQSA", "D3-DI", "D3-RD"],
+  "Registry / System Config": ["D3-CI", "D3-SCP", "D3-SICA", "D3-USICA", "D3-RKD", "D3-RC"],
+  "Firmware / Bootloader": ["D3-BA", "D3-TBI", "D3-DLIC", "D3-FV", "D3-SFV", "D3-PFV", "D3-FBA"],
+  "Container Image": ["D3-CIA", "D3-SWI", "D3-AVE", "D3-KBPI"],
+  "Memory": ["D3-MBT", "D3-PSMD", "D3-PCSV", "D3-SAOR", "D3-SFCV", "D3-CFI", "D3-PAN"]
+};
+
+// --- OFFLINE FALLBACK FOR COMMON ATT&CK -> D3FEND MAPPINGS ---
+const ATTACK_FALLBACK_MAP = {
+  "T1566": ["D3-EF", "D3-SMRA", "D3-SRA", "D3-UA", "D3-URA", "D3-DA", "D3-FCR", "D3-ER"], // Phishing
+  "T1059": ["D3-SEA", "D3-PSA", "D3-EAL", "D3-ACH", "D3-PT"], // Command and Scripting Interpreter
+  "T1078": ["D3-MFA", "D3-ANET", "D3-UGLPA", "D3-JFAPA", "D3-DAM", "D3-AL", "D3-ANCI"], // Valid Accounts
+  "T1110": ["D3-MFA", "D3-SPP", "D3-ANET", "D3-AL"], // Brute Force
+  "T1003": ["D3-CRO", "D3-MFA", "D3-KBPI", "D3-PCSV", "D3-ANCI", "D3-CR"], // OS Credential Dumping
+  "T1055": ["D3-PSMD", "D3-PCSV", "D3-SCA", "D3-KBPI", "D3-PT"], // Process Injection
+  "T1486": ["D3-FIM", "D3-FAPA", "D3-DF", "D3-EAL", "D3-RF", "D3-RDI", "D3-LFP"], // Data Encrypted for Impact
+  "T1021": ["D3-MFA", "D3-BDI", "D3-NAM", "D3-RTSD", "D3-ITF", "D3-UAP"], // Remote Services
+  "T1071": ["D3-PMAD", "D3-DNSTA", "D3-OTF", "D3-DNSAL", "D3-NTSA"], // Application Layer Protocol
+  "T1041": ["D3-PHDURA", "D3-OTF", "D3-UDTA", "D3-PMAD"], // Exfiltration Over C2 Channel
+  "T1190": ["D3-SU", "D3-AVE", "D3-ITF", "D3-ACH", "D3-PBWSAM"], // Exploit Public-Facing Application
+  "T1053": ["D3-SJA", "D3-OSM", "D3-UAP", "D3-ACH"], // Scheduled Task/Job
+  "T1547": ["D3-SICA", "D3-RKD", "D3-FIM", "D3-SBV"], // Boot or Logon Autostart Execution
+  "T1047": ["D3-PSA", "D3-RTA", "D3-OTF", "D3-UAP"] // WMI
 };
 
 const PREDEFINED_COLORS = [
@@ -616,6 +661,12 @@ export default function App() {
   const [isExporting, setIsExporting] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isChangelogOpen, setIsChangelogOpen] = useState(false);
+  const attackFileInputRef = useRef(null);
+  const [showCellComments, setShowCellComments] = useState(true);
+  const [isArtifactModalOpen, setIsArtifactModalOpen] = useState(false);
+  const [selectedArtifacts, setSelectedArtifacts] = useState(new Set());
+  const [artifactSearch, setArtifactSearch] = useState("");
+  const [isImportingAttack, setIsImportingAttack] = useState(false);
 
   const allTechniques = useMemo(() => {
     const list = [];
@@ -676,6 +727,25 @@ export default function App() {
   const removeLayer = (id, e) => {
     e.stopPropagation();
     if (layers.length === 1) return;
+
+    const targetLayer = layers.find(l => l.id === id);
+    if (!targetLayer) return;
+
+    // Check if the layer actually has any scores, colors, or comments
+    const hasWork = Object.values(targetLayer.techniqueData).some(
+      t =>
+        (t.score !== undefined && t.score !== null && t.score !== '') ||
+        Boolean(t.color) ||
+        Boolean(t.comment && t.comment.trim() !== '')
+    );
+
+    if (hasWork) {
+      const confirmed = window.confirm(
+        `Are you sure you want to close "${targetLayer.name}"? Any unsaved scores, colors, and annotations on this layer will be permanently lost.`
+      );
+      if (!confirmed) return;
+    }
+
     const nextLayers = layers.filter(l => l.id !== id);
     setLayers(nextLayers);
     if (activeLayerId === id) setActiveLayerId(nextLayers[0].id);
@@ -841,12 +911,32 @@ export default function App() {
               comment: t.comment || ""
             };
           });
+        } else if (Array.isArray(json.nodes)) {
+          // Support importing D3FEND CAD JSON files
+          const classToId = {};
+          allTechniques.forEach(t => { classToId[toD3fendClass(t.name)] = t.id; });
+
+          json.nodes.forEach(node => {
+            const props = node?.data?.user_properties || [];
+            const idProp = props.find(p => p.key === "D3FEND_ID")?.value;
+            const techId = idProp || classToId[node?.data?.d3f_class];
+            if (!techId) return;
+
+            const scoreProp = props.find(p => p.key === "Maturity Score" || p.key === "Score")?.value;
+            const commentProp = props.find(p => p.key === "Comment")?.value;
+
+            importedData[techId] = {
+              score: scoreProp !== undefined ? Number(scoreProp) : undefined,
+              color: null,
+              comment: commentProp || ""
+            };
+          });
         }
 
         const newId = `layer-${Date.now()}`;
         
         setLayers(prev => {
-          let baseName = json.name || "Imported Layer";
+          let baseName = json.name || json.meta?.name || "Imported Layer";
           let newName = baseName;
           
           // Check for duplicate names and append a counter if needed
@@ -878,6 +968,240 @@ export default function App() {
       event.target.value = null;
     };
     reader.readAsText(file);
+  };
+
+  const importAttackJSON = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (!Array.isArray(json.techniques)) {
+          alert("Invalid ATT&CK Navigator JSON: missing 'techniques' array.");
+          return;
+        }
+
+        // Extract enabled ATT&CK technique IDs
+        const attackTechs = json.techniques
+          .filter(t => t.enabled !== false && t.techniqueID)
+          .map(t => t.techniqueID.toUpperCase());
+
+        if (attackTechs.length === 0) {
+          alert("No enabled ATT&CK techniques found in this file.");
+          return;
+        }
+
+        setIsImportingAttack(true);
+
+        // Build lookup maps for matching API labels back to our D3FEND_DATA IDs
+        const nameToId = {};
+        const validIds = new Set();
+        allTechniques.forEach(t => {
+          nameToId[t.name.toLowerCase()] = t.id;
+          validIds.add(t.id);
+        });
+
+        // Map: d3fendId -> Set of ATT&CK IDs it mitigates
+        const inverseMap = {};
+        const mappedAttackIds = new Set();
+
+        const addMapping = (d3fId, atkId) => {
+          if (!validIds.has(d3fId)) return;
+          if (!inverseMap[d3fId]) inverseMap[d3fId] = new Set();
+          inverseMap[d3fId].add(atkId);
+          mappedAttackIds.add(atkId);
+        };
+
+        // Query D3FEND API in parallel batches of 8 (with fallback)
+        const uniqueAttackIds = [...new Set(attackTechs)];
+        const batchSize = 8;
+
+        for (let i = 0; i < uniqueAttackIds.length; i += batchSize) {
+          const batch = uniqueAttackIds.slice(i, i + batchSize);
+          await Promise.all(batch.map(async (atkId) => {
+            let matchedViaApi = false;
+            try {
+              const res = await fetch(`https://d3fend.mitre.org/api/offensive-technique/attack/${atkId}.json`);
+              if (res.ok) {
+                const data = await res.json();
+                const bindings = data?.off_to_def?.results?.bindings || [];
+                bindings.forEach(b => {
+                  const label = b?.def_tech_label?.value?.toLowerCase();
+                  if (label && nameToId[label]) {
+                    addMapping(nameToId[label], atkId);
+                    matchedViaApi = true;
+                  }
+                });
+              }
+            } catch {
+              // Network/CORS error — fall through to local fallback
+            }
+
+            if (!matchedViaApi) {
+              const baseId = atkId.split('.')[0];
+              const fallbackIds = ATTACK_FALLBACK_MAP[atkId] || ATTACK_FALLBACK_MAP[baseId] || [];
+              fallbackIds.forEach(d3fId => addMapping(d3fId, atkId));
+            }
+          }));
+        }
+
+        const importedData = {};
+        let maxCount = 1;
+
+        Object.entries(inverseMap).forEach(([d3fId, atkSet]) => {
+          const count = atkSet.size;
+          if (count > maxCount) maxCount = count;
+          importedData[d3fId] = {
+            score: count,
+            color: null,
+            comment: `Counters ATT&CK: ${[...atkSet].join(', ')}`
+          };
+        });
+
+        if (Object.keys(importedData).length === 0) {
+          alert("No D3FEND countermeasures could be mapped to the imported ATT&CK techniques.");
+          return;
+        }
+
+        const newId = `layer-${Date.now()}`;
+        const layerTitle = `Inverse - ${json.name || 'ATT&CK Layer'}`;
+
+        setLayers(prev => [...prev, {
+          id: newId,
+          name: layerTitle,
+          techniqueData: importedData,
+          selectedTechs: new Set(),
+          gradientConfig: { min: 0, max: maxCount, lowColor: "#ff4444", highColor: "#44ff44" },
+          activeMenu: null
+        }]);
+        setActiveLayerId(newId);
+
+        // Show import summary including any unmapped ATT&CK techniques
+        const unmappedAttackIds = uniqueAttackIds.filter(id => !mappedAttackIds.has(id));
+        let summary = `Mapped ${mappedAttackIds.size}/${uniqueAttackIds.length} ATT&CK techniques to ${Object.keys(importedData).length} D3FEND countermeasures.`;
+        if (unmappedAttackIds.length > 0) {
+          summary += `\n\nNo D3FEND mappings found for: ${unmappedAttackIds.join(', ')}`;
+        }
+        alert(summary);
+      } catch (err) {
+        console.error(err);
+        alert("Failed to parse ATT&CK Navigator JSON file.");
+      } finally {
+        setIsImportingAttack(false);
+        event.target.value = null;
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const applySelectedArtifacts = (mode = 'newLayer') => {
+    if (selectedArtifacts.size === 0) return;
+
+    const techToArtifacts = {};
+    selectedArtifacts.forEach(artifact => {
+      (ARTIFACT_MAPPINGS[artifact] || []).forEach(techId => {
+        if (!techToArtifacts[techId]) techToArtifacts[techId] = [];
+        techToArtifacts[techId].push(artifact);
+      });
+    });
+
+    const matchedIds = Object.keys(techToArtifacts);
+
+    if (mode === 'select') {
+      updateActiveLayer({ 
+        selectedTechs: new Set(matchedIds),
+        activeMenu: 'technique'
+       });
+      setIsArtifactModalOpen(false);
+      return;
+    }
+
+    const importedData = {};
+    let maxScore = 1;
+    matchedIds.forEach(id => {
+      const count = techToArtifacts[id].length;
+      if (count > maxScore) maxScore = count;
+      importedData[id] = {
+        score: count,
+        color: null,
+        comment: `Artifacts: ${techToArtifacts[id].join(', ')}`
+      };
+    });
+
+    const newId = `layer-${Date.now()}`;
+    const label = selectedArtifacts.size === 1 
+      ? `Artifact - ${[...selectedArtifacts][0]}` 
+      : `Artifacts (${selectedArtifacts.size})`;
+
+    setLayers(prev => [...prev, {
+      id: newId,
+      name: label,
+      techniqueData: importedData,
+      selectedTechs: new Set(),
+      gradientConfig: { min: 0, max: maxScore, lowColor: "#ff4444", highColor: "#44ff44" },
+      activeMenu: null
+    }]);
+    setActiveLayerId(newId);
+    setIsArtifactModalOpen(false);
+  };
+
+  const exportCAD = () => {
+    const nodes = [];
+    let colIdx = 0;
+
+    D3FEND_DATA.forEach(tacticObj => {
+      let rowIdx = 0;
+      let hasNodesInTactic = false;
+
+      tacticObj.categories.forEach(cat => {
+        cat.techniques.forEach(tech => {
+          const state = activeLayer.techniqueData[tech.id];
+          if (!state) return;
+
+          hasNodesInTactic = true;
+          const userProps = [{ key: "D3FEND_ID", value: tech.id }];
+          if (state.score !== undefined && state.score !== null && state.score !== "") {
+            userProps.push({ key: "Maturity Score", value: String(state.score) });
+          }
+          if (state.comment) {
+            userProps.push({ key: "Comment", value: state.comment });
+          }
+
+          nodes.push({
+            id: `node-${tech.id}`,
+            type: "defense",
+            position: { x: colIdx * 320, y: rowIdx * 140 },
+            data: {
+              label: tech.name,
+              d3f_class: toD3fendClass(tech.name),
+              user_properties: userProps
+            }
+          });
+          rowIdx++;
+        });
+      });
+
+      if (hasNodesInTactic) colIdx++;
+    });
+
+    const cadPayload = {
+      meta: {
+        name: activeLayer.name,
+        description: "Exported from MITRE D3FEND Navigator",
+        created_at: new Date().toISOString()
+      },
+      nodes,
+      edges: []
+    };
+
+    const blob = new Blob([JSON.stringify(cadPayload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeLayer.name}-cad.json`;
+    a.click();
   };
 
   const loadTemplate = (templateKey) => {
@@ -930,14 +1254,19 @@ export default function App() {
       tech.id.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    // Calculate dynamic color if a score exists but no manual color overrides it
-      let dynamicColor = null;
-      if (state?.score !== undefined && state?.score !== null && state?.score !== "") {
-        dynamicColor = interpolateColor(state.score, activeLayer.gradientConfig.min, activeLayer.gradientConfig.max, activeLayer.gradientConfig.lowColor, activeLayer.gradientConfig.highColor);
-      }
+    let dynamicColor = null;
+    if (state?.score !== undefined && state?.score !== null && state?.score !== "") {
+      dynamicColor = interpolateColor(
+        state.score,
+        activeLayer.gradientConfig.min,
+        activeLayer.gradientConfig.max,
+        activeLayer.gradientConfig.lowColor,
+        activeLayer.gradientConfig.highColor
+      );
+    }
 
-      const bgColor = state?.color || dynamicColor || (isSelected ? '#1f6feb' : '#22272e');
-      const textColor = (state?.color || dynamicColor) ? getContrastColor(bgColor) : (isSelected ? '#ffffff' : '#adbac7');
+    const bgColor = state?.color || dynamicColor || (isSelected ? '#1f6feb' : '#22272e');
+    const textColor = (state?.color || dynamicColor) ? getContrastColor(bgColor) : (isSelected ? '#ffffff' : '#adbac7');
 
     return (
       <div 
@@ -946,19 +1275,46 @@ export default function App() {
         onContextMenu={(e) => { e.preventDefault(); setContextModalTechId(tech.id); }}
         style={{ backgroundColor: bgColor, color: textColor }}
         className={`
-          text-[10px] leading-snug p-1.5 rounded-[2px] border cursor-pointer select-none transition-all relative
+          text-[10px] leading-snug p-1.5 rounded-[2px] border cursor-pointer select-none transition-all relative group
           ${isSelected ? 'tech-cell-selected ring-1 ring-white border-white z-10' : 'border-[#373e47] hover:border-[#6e7681]'}
           ${isMatch ? 'ring-2 ring-yellow-400 font-bold' : ''}
         `}
       >
-        <div className="flex justify-between items-start mb-0.5">
-          <span className="opacity-70 text-[9px] font-mono">{tech.id}</span>
-          {state?.score !== undefined && <span className="font-mono font-bold bg-black/30 px-1 rounded text-[9px]">{state.score}</span>}
+        <div className="flex justify-between items-center mb-0.5 gap-1">
+          <div className="flex items-center gap-1 min-w-0">
+            <span className="opacity-70 text-[9px] font-mono truncate">{tech.id}</span>
+            <a
+              href={getD3fendUrl(tech.name)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title={`Open ${tech.name} on d3fend.mitre.org`}
+              className="opacity-40 hover:opacity-100 transition-opacity shrink-0"
+            >
+              <ExternalLink size={9} />
+            </a>
+          </div>
+          {state?.score !== undefined && state?.score !== "" && (
+            <span className="font-mono font-bold bg-black/30 px-1 rounded text-[9px] shrink-0">
+              {state.score}
+            </span>
+          )}
         </div>
-        <div className="font-medium text-left break-words pr-2">{tech.name}</div>
-        
+
+        <div className="font-medium text-left break-words pr-1">{tech.name}</div>
+
+        {/* INLINE CELL COMMENTS */}
+        {showCellComments && state?.comment && (
+          <div 
+            className="mt-1 pt-1 border-t border-current/20 text-[8.5px] leading-tight opacity-85 italic break-words line-clamp-3"
+            title={state.comment}
+          >
+            {state.comment}
+          </div>
+        )}
+
         {state?.comment && (
-          <div className="absolute top-0 right-0 w-0 h-0 border-t-[8px] border-t-yellow-400 border-l-[8px] border-l-transparent rounded-tr-[1px]" title="Has Comments" />
+          <div className="absolute top-0 right-0 w-0 h-0 border-t-[8px] border-t-yellow-400 border-l-[8px] border-l-transparent rounded-tr-[1px]" title={state.comment} />
         )}
       </div>
     );
@@ -976,6 +1332,14 @@ export default function App() {
         onChange={importJSON} 
       />
 
+      <input 
+        type="file" 
+        accept=".json"
+        ref={attackFileInputRef} 
+        style={{ display: 'none' }} 
+        onChange={importAttackJSON} 
+      />
+
       {/* TOP TAB BAR */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between p-3 bg-[#22272e] border-b border-[#373e47] gap-3 lg:gap-0">
         
@@ -988,7 +1352,7 @@ export default function App() {
               <h1 className="text-xl font-bold text-white tracking-tight">
                 MITRE <span className="text-[#388bfd]">D3FEND</span>™ Navigator
               </h1>
-              <span className="bg-[#2d333b] text-[#adbac7] px-1.5 py-0.5 rounded text-[10px] font-mono ml-2 border border-[#444c56]">v1.5.0</span>
+              <span className="bg-[#2d333b] text-[#adbac7] px-1.5 py-0.5 rounded text-[10px] font-mono ml-2 border border-[#444c56]">v2.0.0</span>
             </div>
             <span className="text-[#768390] text-xs mt-0.5 hidden lg:block">A knowledge graph of cybersecurity countermeasures</span>
           </div>
@@ -1037,6 +1401,21 @@ export default function App() {
             ))}
           </select>
           <button onClick={() => fileInputRef.current.click()} className="flex items-center gap-1 px-2.5 py-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#373e47] rounded transition-colors text-sm whitespace-nowrap"><Upload size={14} /> Import</button>
+          <button 
+            onClick={() => setIsArtifactModalOpen(true)} 
+            className="flex items-center gap-1 px-2.5 py-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#373e47] rounded transition-colors text-sm whitespace-nowrap"
+          >
+            <Layers size={14} /> Artifacts
+          </button>
+
+          <button 
+            onClick={() => attackFileInputRef.current.click()} 
+            disabled={isImportingAttack}
+            className="flex items-center gap-1 px-2.5 py-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#373e47] rounded transition-colors text-sm whitespace-nowrap disabled:opacity-50"
+            title="Import an ATT&CK Navigator JSON to generate an inverse D3FEND map"
+          >
+            <ArrowLeftRight size={14} /> {isImportingAttack ? 'Mapping...' : 'ATT&CK Import'}
+          </button>
           {/* EXPORT DROPDOWN */}
           <select 
             onChange={(e) => {
@@ -1045,6 +1424,7 @@ export default function App() {
               if (val === 'png') exportImage('png');
               if (val === 'csv') exportCSV();
               if (val === 'json') exportJSON();
+              if (val === 'cad') exportCAD();
               e.target.value = "default"; // Reset dropdown
             }}
             className="px-2.5 py-1.5 bg-[#1f6feb] hover:bg-[#388bfd] font-semibold rounded transition-colors text-sm text-white focus:outline-none cursor-pointer"
@@ -1054,6 +1434,7 @@ export default function App() {
             <option value="csv">CSV (Spreadsheet)</option>
             <option value="svg">SVG (Vector Image)</option>
             <option value="png">PNG (Static Image)</option>
+            <option value="cad">D3FEND CAD (.json)</option>
           </select>
           <button onClick={() => setIsChangelogOpen(true)} className="flex items-center gap-1 px-2.5 py-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#373e47] rounded transition-colors text-sm whitespace-nowrap ml-2"><FileText size={14} /> Changelog</button>
           <button onClick={() => setIsHelpOpen(true)} className="p-1.5 text-[#768390] hover:text-white transition-colors ml-1"><HelpCircle size={18} /></button>
@@ -1183,6 +1564,15 @@ export default function App() {
                   </div>
                 ))}
               </div>
+              <label className="flex items-center gap-1.5 border-l border-[#373e47] pl-6 cursor-pointer select-none text-[#adbac7] hover:text-white">
+                <input
+                  type="checkbox"
+                  checked={showCellComments}
+                  onChange={(e) => setShowCellComments(e.target.checked)}
+                  className="accent-[#1f6feb] cursor-pointer"
+                />
+                <span>Show Comments on Cells</span>
+              </label>
             </div>
           )}
 
@@ -1368,6 +1758,21 @@ export default function App() {
             
             <div className="p-5 overflow-y-auto text-sm text-[#adbac7] space-y-6">
 
+              {/* --- v2.0.0 --- */}
+              <section>
+                <div className="flex items-baseline gap-2 mb-2">
+                  <h3 className="font-bold text-white text-base">v2.0.0</h3>
+                  <span className="text-xs text-[#768390]">Ontology Integration & QOL Update</span>
+                </div>
+                <ul className="list-disc pl-5 space-y-1.5">
+                  <li>Added <strong>ATT&amp;CK Navigator Import</strong> to automatically generate an inverse D3FEND defense map from imported ATT&amp;CK JSON layers using the D3FEND API (with offline fallback).</li>
+                  <li>Added a <strong>Digital Artifact Picker</strong> allowing users to select one or more D3FEND digital artifacts and populate or select their mapped defensive techniques.</li>
+                  <li>Added <strong>D3FEND CAD JSON</strong> export and import support so Navigator layers can be opened directly in D3FEND CAD.</li>
+                  <li>Added inline cell comments directly below technique names, along with a <strong>Show Comments on Cells</strong> toggle in Layer Controls.</li>
+                  <li>Added direct external link icons on every technique cell pointing to its official page on <code>d3fend.mitre.org</code>.</li>
+                </ul>
+              </section>
+
               {/* --- v1.5.0 --- */}
               <section>
                 <div className="flex items-baseline gap-2 mb-2">
@@ -1466,7 +1871,7 @@ export default function App() {
       {/* HELP MODAL */}
       {isHelpOpen && (
         <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center animate-in fade-in duration-150">
-          <div className="bg-[#22272e] border border-[#444c56] rounded-lg shadow-2xl w-[600px] max-h-[80vh] flex flex-col">
+          <div className="bg-[#22272e] border border-[#444c56] rounded-lg shadow-2xl w-[640px] max-h-[82vh] flex flex-col">
             <div className="flex justify-between items-center p-5 border-b border-[#373e47]">
               <h2 className="text-lg font-bold text-white">How to use D3FEND Navigator</h2>
               <button onClick={() => setIsHelpOpen(false)} className="text-[#768390] hover:text-white transition-colors"><X size={20} /></button>
@@ -1478,45 +1883,53 @@ export default function App() {
                 <ul className="list-disc pl-5 space-y-1">
                   <li><strong>Left-click</strong> any technique in the matrix to select it.</li>
                   <li>Hold <strong>Ctrl</strong> or <strong>Shift</strong> while clicking to select multiple techniques at once.</li>
-                  <li>Toggle <strong>Multi-Select Mode</strong> ON in the <strong>Selection Controls</strong> menu to tap and select multiple techniques without needing a keyboard (perfect for mobile users or deselecting from a "Select All" state).</li>
-                  <li>Use the <strong>Selection Controls</strong> menu at the top to quickly Select All or Deselect All.</li>
+                  <li>Toggle <strong>Multi-Select Mode</strong> ON in <strong>Selection Controls</strong> to tap and select multiple techniques without a keyboard (ideal for mobile or deselecting from a "Select All" state).</li>
+                  <li>Use <strong>Selection Controls</strong> to quickly Select All or Deselect All.</li>
                 </ul>
               </section>
 
               <section>
-                <h3 className="font-semibold text-white mb-1.5">Scoring & Data Management</h3>
+                <h3 className="font-semibold text-white mb-1.5">Scoring &amp; Data Management</h3>
                 <ul className="list-disc pl-5 space-y-1">
-                  <li>Open the <strong>Technique Controls</strong> menu to apply a score or a manual background color to your selected techniques.</li>
-                  <li>Scores are automatically translated into colors based on the gradient configured in the <strong>Layer Controls</strong> menu.</li>
-                  <li>Text color automatically switches between black and white to ensure readability against your chosen background.</li>
-                  <li>Use the <strong>Wipe Data</strong> button to safely and instantly clear all scores, colors, and annotations from your active selection.</li>
+                  <li>Open <strong>Technique Controls</strong> to apply a numeric score or a manual background color to your selected techniques.</li>
+                  <li>Scores automatically map to colors using the Low/High gradient configured in <strong>Layer Controls</strong>, and updating the gradient recalculates the matrix in real time.</li>
+                  <li>Text color automatically switches between dark and light to stay readable against any background.</li>
+                  <li>Use <strong>Wipe Data</strong> to permanently clear all scores, colors, and annotations from your current selection (includes a confirmation prompt).</li>
                 </ul>
               </section>
 
               <section>
-                <h3 className="font-semibold text-white mb-1.5">Annotations & Comments</h3>
+                <h3 className="font-semibold text-white mb-1.5">Annotations &amp; Official D3FEND Links</h3>
                 <ul className="list-disc pl-5 space-y-1">
-                  <li><strong>Right-click</strong> (or <strong>long-press</strong> on mobile) any technique cell to open the Metadata menu.</li>
-                  <li>Here you can add notes, external URLs, or ticket references.</li>
-                  <li>Techniques with active comments will display a small yellow triangle in the top right corner.</li>
+                  <li><strong>Right-click</strong> (or <strong>long-press</strong> on mobile) any cell to add notes, ticket references, or URLs.</li>
+                  <li>Comments appear directly inside the cell below the technique name and mark the corner with a yellow triangle. You can toggle inline comments on or off via <strong>Show Comments on Cells</strong> in <strong>Layer Controls</strong>.</li>
+                  <li>Click the small external link icon next to any technique ID to open its official documentation page on <code>d3fend.mitre.org</code>.</li>
                 </ul>
               </section>
 
               <section>
-                <h3 className="font-semibold text-white mb-1.5">Navigation & Search</h3>
+                <h3 className="font-semibold text-white mb-1.5">Ontology Tools &amp; Templates</h3>
                 <ul className="list-disc pl-5 space-y-1">
-                  <li><strong>Search:</strong> Find techniques by ID or name. Matches highlight in yellow, and even collapsed columns will glow if they hide a match.</li>
-                  <li><strong>Collapsible Columns:</strong> Click on any tactic header (e.g., MODEL, HARDEN) to collapse the column and save screen space. Hidden scored techniques are displayed as a color-coded mini-map!</li>
+                  <li><strong>Templates:</strong> Load pre-built playbooks (such as <em>Ransomware Baseline</em> and <em>Zero Trust Architecture</em>) with pre-configured scores and annotations.</li>
+                  <li><strong>Artifacts:</strong> Open the <strong>Digital Artifact Picker</strong> to select one or more D3FEND digital artifacts and either highlight their mapped techniques on the current layer or generate a new scored heatmap layer.</li>
+                  <li><strong>ATT&amp;CK Import:</strong> Upload an ATT&amp;CK Navigator JSON file to automatically generate an inverse D3FEND defense layer via the live D3FEND API (with an offline fallback for common techniques). Techniques are scored by how many ATT&amp;CK techniques they counter, and a summary reports any unmapped IDs.</li>
                 </ul>
               </section>
 
               <section>
-                <h3 className="font-semibold text-white mb-1.5">Saving & Exporting</h3>
+                <h3 className="font-semibold text-white mb-1.5">Navigation &amp; Search</h3>
                 <ul className="list-disc pl-5 space-y-1">
-                  <li><strong>Tabs:</strong> Use the `+` button in the top left to create multiple independent matrix layers.</li>
-                  <li><strong>Import / Export JSON:</strong> Save your exact layer state (scores, colors, comments) locally and restore it later.</li>
-                  <li><strong>SVG & PNG:</strong> Export high-resolution snapshots of your matrix. Collapsed columns will automatically expand for the picture!</li>
-                  <li><strong>CSV:</strong> Generate a spreadsheet-ready report of all your currently scored and annotated techniques.</li>
+                  <li><strong>Search:</strong> Filter techniques by ID or name. Matches highlight in yellow, and collapsed columns glow if they contain a hidden match.</li>
+                  <li><strong>Collapsible Columns:</strong> Click any tactic header (e.g., MODEL, HARDEN) to collapse it into a compact vertical bar with a color-coded mini-map of hidden scored techniques.</li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="font-semibold text-white mb-1.5">Layers, Importing &amp; Exporting</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li><strong>Tabs:</strong> Click <strong>+</strong> to manage multiple independent layers. Closing a tab that contains scores, colors, or comments prompts for confirmation so you do not lose unsaved work.</li>
+                  <li><strong>Import:</strong> Load saved D3FEND Navigator JSON files or <strong>D3FEND CAD</strong> JSON files.</li>
+                  <li><strong>Export Menu:</strong> Export your active layer as <strong>JSON</strong> (Navigator layer), <strong>D3FEND CAD (.json)</strong>, <strong>CSV</strong> (spreadsheet report), or high-resolution <strong>SVG / PNG</strong> images (collapsed columns automatically expand during image export).</li>
                 </ul>
               </section>
             </div>
@@ -1525,6 +1938,94 @@ export default function App() {
               <button onClick={() => setIsHelpOpen(false)} className="px-5 py-2 bg-[#1f6feb] hover:bg-[#388bfd] text-white rounded font-semibold transition-colors">
                 Got it
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ARTIFACT PICKER MODAL */}
+      {isArtifactModalOpen && (
+        <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center animate-in fade-in duration-150">
+          <div className="bg-[#22272e] border border-[#444c56] rounded-lg shadow-2xl w-[560px] max-h-[80vh] flex flex-col">
+            <div className="flex justify-between items-center p-5 border-b border-[#373e47]">
+              <div>
+                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Layers size={18} className="text-[#388bfd]" />
+                  Digital Artifact Picker
+                </h2>
+                <p className="text-xs text-[#768390] mt-0.5">
+                  Select one or more D3FEND digital artifacts to populate their mapped defensive techniques.
+                </p>
+              </div>
+              <button onClick={() => setIsArtifactModalOpen(false)} className="text-[#768390] hover:text-white">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="p-4 border-b border-[#373e47]">
+              <input
+                type="text"
+                placeholder="Filter artifacts (e.g., File, Process, DNS, Credential)..."
+                value={artifactSearch}
+                onChange={(e) => setArtifactSearch(e.target.value)}
+                className="w-full bg-[#0d1117] border border-[#373e47] rounded px-3 py-1.5 text-sm text-white placeholder-[#768390] focus:outline-none focus:border-[#58a6ff]"
+              />
+            </div>
+
+            <div className="p-4 overflow-y-auto grid grid-cols-2 gap-2">
+              {Object.entries(ARTIFACT_MAPPINGS)
+                .filter(([name]) => name.toLowerCase().includes(artifactSearch.toLowerCase()))
+                .map(([artifactName, techIds]) => {
+                  const isChecked = selectedArtifacts.has(artifactName);
+                  return (
+                    <button
+                      key={artifactName}
+                      onClick={() => {
+                        setSelectedArtifacts(prev => {
+                          const next = new Set(prev);
+                          if (next.has(artifactName)) next.delete(artifactName);
+                          else next.add(artifactName);
+                          return next;
+                        });
+                      }}
+                      className={`flex items-center justify-between p-2.5 rounded border text-left transition-colors ${
+                        isChecked
+                          ? 'bg-[#1f6feb]/20 border-[#58a6ff] text-white'
+                          : 'bg-[#1c2128] border-[#373e47] text-[#adbac7] hover:border-[#6e7681]'
+                      }`}
+                    >
+                      <span className="text-xs font-medium">{artifactName}</span>
+                      <span className="text-[10px] font-mono bg-[#2d333b] px-1.5 py-0.5 rounded text-[#768390]">
+                        {techIds.length}
+                      </span>
+                    </button>
+                  );
+                })}
+            </div>
+
+            <div className="p-4 border-t border-[#373e47] bg-[#1c2128] flex items-center justify-between rounded-b-lg">
+              <button
+                onClick={() => setSelectedArtifacts(new Set())}
+                className="text-xs text-[#768390] hover:text-white"
+              >
+                Clear ({selectedArtifacts.size} selected)
+              </button>
+              <div className="flex gap-2">
+                <button
+                  disabled={selectedArtifacts.size === 0}
+                  onClick={() => applySelectedArtifacts('select')}
+                  className="px-3 py-1.5 bg-[#2d333b] hover:bg-[#373e47] disabled:opacity-40 text-white rounded text-xs font-semibold"
+                >
+                  Select on Current Layer
+                </button>
+                <button
+                  disabled={selectedArtifacts.size === 0}
+                  onClick={() => applySelectedArtifacts('newLayer')}
+                  className="px-4 py-1.5 bg-[#1f6feb] hover:bg-[#388bfd] disabled:opacity-40 text-white rounded text-xs font-semibold"
+                >
+                  Create New Layer
+                </button>
+              </div>
             </div>
           </div>
         </div>
