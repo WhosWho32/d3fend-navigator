@@ -11,7 +11,8 @@ The D3FEND Navigator allows security professionals and researchers to dynamicall
 
 <img width="1919" height="915" alt="d3fend-navigator" src="https://github.com/user-attachments/assets/c9e748b3-593f-4d70-9088-aabaaa5ec98e" />
 <img width="1919" height="916" alt="d3fend-navigator_2" src="https://github.com/user-attachments/assets/232cfd9a-bc26-4e79-a398-ec25395f95f4" />
-<img width="1919" height="914" alt="d3fend-navigator_3" src="https://github.com/user-attachments/assets/4ed16ea6-12e8-4b57-984c-348c7921ea17" />
+<img width="1919" height="888" alt="image" src="https://github.com/user-attachments/assets/a3f5bf90-1890-4383-8647-d3321a4db84b" />
+
 
 
 
