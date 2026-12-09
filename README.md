@@ -10,7 +10,7 @@ A community-driven, client-side web application designed to mirror the utility o
 The D3FEND Navigator allows security professionals and researchers to dynamically explore, manipulate, and annotate the D3FEND matrix. It provides a visual canvas for mapping defensive countermeasures, scoring techniques, importing ATT&CK layers, and exporting data for reporting or D3FEND CAD workflows. The application runs entirely client-side in your browser, with optional read-only lookups against the public MITRE D3FEND API during ATT&CK imports.
 
 <img width="1919" height="914" alt="image" src="https://github.com/user-attachments/assets/e0bbc053-5b1b-41bc-9499-fd321543c91b" />
-<img width="1919" height="916" alt="d3fend-navigator_2" src="https://github.com/user-attachments/assets/232cfd9a-bc26-4e79-a398-ec25395f95f4" />
+<img width="1919" height="916" alt="image" src="https://github.com/user-attachments/assets/440b0aa2-7ccc-43c0-bdda-e2b4079cd5d2" />
 <img width="1919" height="888" alt="image" src="https://github.com/user-attachments/assets/a3f5bf90-1890-4383-8647-d3321a4db84b" />
 
 
