@@ -7,7 +7,7 @@ A community-driven, client-side web application designed to mirror the utility o
 **[View the Live Demo](https://WhosWho32.github.io/d3fend-navigator/)**
 
 ## Overview
-The D3FEND Navigator allows security professionals and researchers to dynamically explore, manipulate, and annotate the D3FEND matrix. It provides a visual canvas for mapping defensive countermeasures, scoring techniques, and exporting data for reporting or presentations. The application is entirely client-side, meaning no data is ever sent to a backend server.
+The D3FEND Navigator allows security professionals and researchers to dynamically explore, manipulate, and annotate the D3FEND matrix. It provides a visual canvas for mapping defensive countermeasures, scoring techniques, importing ATT&CK layers, and exporting data for reporting or D3FEND CAD workflows. The application runs entirely client-side in your browser, with optional read-only lookups against the public MITRE D3FEND API during ATT&CK imports.
 
 <img width="1919" height="915" alt="d3fend-navigator" src="https://github.com/user-attachments/assets/c9e748b3-593f-4d70-9088-aabaaa5ec98e" />
 <img width="1919" height="916" alt="d3fend-navigator_2" src="https://github.com/user-attachments/assets/232cfd9a-bc26-4e79-a398-ec25395f95f4" />
@@ -16,17 +16,21 @@ The D3FEND Navigator allows security professionals and researchers to dynamicall
 
 
 ## Key Features
-* **Interactive Tactical Matrix:** Full support for the D3FEND ontology (Model, Harden, Detect, Isolate, Deceive, Evict, Restore) in a responsive grid.
-* **Pre-built Templates:** Instantly load foundational defense architectures like "Ransomware Baseline" and "Zero Trust Architecture," complete with strategic annotations and pre-configured scores.
-* **Mobile & Touch Optimized:** Fully responsive UI featuring horizontal scrolling for controls, a "Multi-Select Mode" toggle for keyboard-less bulk selection, and native long-press support for context menus.
-* **Multi-Layer Management:** Create and manage multiple defense layers simultaneously using a tabbed interface (e.g., "Current State" vs. "Target State").
-* **Scoring & Annotations:** Score individual techniques (0-100) to automatically apply gradient color coding. Right-click any cell to add custom metadata, comments, and URL references.
-* **Smart Search:** Search by technique ID or name. Matched techniques are highlighted, and even collapsed columns will glow to indicate hidden matches.
-* **Collapsible Tactic Columns:** Optimize screen real estate on smaller displays by collapsing full tactic columns into sleek vertical bars, complete with a color-coded mini-map of hidden scored techniques.
-* **Comprehensive Exports:**
-  * **JSON:** Save and share your layer state locally.
-  * **CSV:** Generate spreadsheet-ready reports of all scored and annotated techniques.
-  * **SVG / PNG:** Export high-resolution images of your matrix (automatically expands collapsed columns during export to ensure complete documentation).
+- **Interactive Tactical Matrix & Official Links:** Full support for the D3FEND ontology (Model, Harden, Detect, Isolate, Deceive, Evict, Restore) in a responsive grid, with a direct link icon on every technique cell pointing to its official documentation page on `d3fend.mitre.org`.
+- **ATT&CK Navigator Import (Inverse Defense Map):** Upload an ATT&CK Navigator JSON layer to automatically generate an inverse D3FEND defense map using the live MITRE D3FEND API (with an offline fallback for common techniques). Countermeasures are scored by coverage count and accompanied by a summary of any unmapped ATT&CK IDs.
+- **Digital Artifact Picker:** Filter and select one or more D3FEND digital artifacts to either bulk-select their mapped defensive techniques on the current layer or generate a new scored heatmap layer.
+- **Pre-built Templates:** Instantly load foundational defense architectures like "Ransomware Baseline" and "Zero Trust Architecture," complete with strategic annotations and pre-configured scores.
+- **Dynamic Color Engine:** Adjust Low/High gradient colors and score bounds in Layer Controls to recalculate all scored techniques across the matrix in real time.
+- **Multi-Layer Management:** Create and manage multiple independent defense layers in a tabbed interface (e.g., "Current State" vs. "Target State"), protected by a confirmation prompt when closing tabs with unsaved work.
+- **Scoring, Inline Annotations & Wipe Data:** Score techniques (0–100) for automatic gradient coloring, and right-click (or long-press on mobile) any cell to add comments and references. Comments display directly inside cells below the technique name (toggleable in Layer Controls), and a confirmation-guarded **Wipe Data** button clears scores, colors, and annotations for selected techniques in one click.
+- **Mobile & Touch Optimized:** Responsive layout with horizontally scrollable controls, a **Multi-Select Mode** toggle for keyboard-less bulk selection, and native long-press support for context menus.
+- **Smart Search:** Search by technique ID or name. Matched techniques highlight in yellow, and collapsed columns glow to indicate hidden matches.
+- **Collapsible Tactic Columns:** Collapse full tactic columns into compact vertical bars with a color-coded mini-map of hidden scored techniques.
+- **Consolidated Export Menu & Imports:**
+  - **JSON:** Save and restore Navigator layer files locally.
+  - **D3FEND CAD (.json):** Export layers in D3FEND CAD-compatible JSON format and re-import CAD JSON files directly into the Navigator.
+  - **CSV:** Generate spreadsheet-ready reports of all scored and annotated techniques.
+  - **SVG / PNG:** Export high-resolution images of your matrix (collapsed columns automatically expand during export for complete documentation).
 
 ## Local Development
 To run this project locally, ensure you have [Node.js](https://nodejs.org/) installed, then follow these steps:
