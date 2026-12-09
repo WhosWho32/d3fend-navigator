@@ -37,9 +37,9 @@ const interpolateColor = (score, min, max, lowHex, highHex) => {
 };
 
 // --- D3FEND ONTOLOGY HELPERS ---
-const toD3fendClass = (techName) =>
-  `d3f:${techName.replace(/-([a-zA-Z])/g, (_, c) => c.toUpperCase()).replace(/\s+/g, '')}`;
-const getD3fendUrl = (techName) => `https://d3fend.mitre.org/technique/${toD3fendClass(techName)}`;
+
+const toD3fendClass = (techName) => `d3f:${techName.replace(/\s+/g, '')}`;
+const getD3fendUrl = (techName) => `https://d3fend.mitre.org/technique/${toD3fendClass(techName)}/`;
 
 // --- DIGITAL ARTIFACT -> D3FEND TECHNIQUE MAPPINGS ---
 const ARTIFACT_MAPPINGS = {
