@@ -15,7 +15,7 @@ The D3FEND Navigator allows security professionals and researchers to dynamicall
 <img width="1919" height="914" alt="image" src="https://github.com/user-attachments/assets/17942083-a31f-4533-b551-6176c3ad698a" />
 
 
-## Key Features
+## Features
 - **Interactive Tactical Matrix & Official Links:** Full support for the D3FEND ontology (Model, Harden, Detect, Isolate, Deceive, Evict, Restore) in a responsive grid, with a direct link icon on every technique cell pointing to its official documentation page on `d3fend.mitre.org`.
 - **ATT&CK Navigator Import (Inverse Defense Map):** Upload an ATT&CK Navigator JSON layer to automatically generate an inverse D3FEND defense map using the live MITRE D3FEND API (with an offline fallback for common techniques). Countermeasures are scored by coverage count and accompanied by a summary of any unmapped ATT&CK IDs.
 - **Digital Artifact Picker:** Filter and select one or more D3FEND digital artifacts to either bulk-select their mapped defensive techniques on the current layer or generate a new scored heatmap layer.
