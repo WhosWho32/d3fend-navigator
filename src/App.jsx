@@ -911,23 +911,33 @@ export default function App() {
               comment: t.comment || ""
             };
           });
-        } else if (Array.isArray(json.nodes)) {
+        }  else if (Array.isArray(json.nodes)) {
           // Support importing D3FEND CAD JSON files
           const classToId = {};
           allTechniques.forEach(t => { classToId[toD3fendClass(t.name)] = t.id; });
 
+          const getProp = (props, keys) => {
+            for (const p of props) {
+              const k = Array.isArray(p) ? p[0] : p?.key;
+              const v = Array.isArray(p) ? p[1] : p?.value;
+              if (keys.includes(k) && v !== undefined && v !== "") return v;
+            }
+            return undefined;
+          };
+
           json.nodes.forEach(node => {
             const props = node?.data?.user_properties || [];
-            const idProp = props.find(p => p.key === "D3FEND_ID")?.value;
+            const idProp = getProp(props, ["D3FEND_ID"]);
             const techId = idProp || classToId[node?.data?.d3f_class];
             if (!techId) return;
 
-            const scoreProp = props.find(p => p.key === "Maturity Score" || p.key === "Score")?.value;
-            const commentProp = props.find(p => p.key === "Comment")?.value;
+            const scoreProp = getProp(props, ["Maturity Score", "Score"]);
+            const colorProp = getProp(props, ["Color"]);
+            const commentProp = getProp(props, ["Comment"]);
 
             importedData[techId] = {
-              score: scoreProp !== undefined ? Number(scoreProp) : undefined,
-              color: null,
+              score: scoreProp !== undefined && !isNaN(Number(scoreProp)) ? Number(scoreProp) : undefined,
+              color: colorProp || null,
               comment: commentProp || ""
             };
           });
@@ -936,7 +946,7 @@ export default function App() {
         const newId = `layer-${Date.now()}`;
         
         setLayers(prev => {
-          let baseName = json.name || json.meta?.name || "Imported Layer";
+          let baseName = json.name || json.meta?.title || json.meta?.name || "Imported Layer";
           let newName = baseName;
           
           // Check for duplicate names and append a counter if needed
@@ -1161,20 +1171,24 @@ export default function App() {
           if (!state) return;
 
           hasNodesInTactic = true;
-          const userProps = [{ key: "D3FEND_ID", value: tech.id }];
+          const userProps = [["D3FEND_ID", tech.id]];
           if (state.score !== undefined && state.score !== null && state.score !== "") {
-            userProps.push({ key: "Maturity Score", value: String(state.score) });
+            userProps.push(["Maturity Score", String(state.score)]);
+          }
+          if (state.color) {
+            userProps.push(["Color", state.color]);
           }
           if (state.comment) {
-            userProps.push({ key: "Comment", value: state.comment });
+            userProps.push(["Comment", state.comment]);
           }
 
           nodes.push({
             id: `node-${tech.id}`,
-            type: "defense",
-            position: { x: colIdx * 320, y: rowIdx * 140 },
+            type: "countermeasure-node",
+            position: { x: colIdx * 360, y: rowIdx * 180 },
             data: {
               label: tech.name,
+              sequence: "",
               d3f_class: toD3fendClass(tech.name),
               user_properties: userProps
             }
@@ -1188,9 +1202,14 @@ export default function App() {
 
     const cadPayload = {
       meta: {
-        name: activeLayer.name,
+        title: activeLayer.name,
+        authors: ["D3FEND Navigator"],
+        orgs: [],
         description: "Exported from MITRE D3FEND Navigator",
-        created_at: new Date().toISOString()
+        article: "",
+        d3fend_version: "1.0.0",
+        cad_schema_version: "1.0.0",
+        published_date: new Date().toISOString().split('T')[0]
       },
       nodes,
       edges: []
